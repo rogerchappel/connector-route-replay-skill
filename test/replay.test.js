@@ -590,3 +590,16 @@ test("parses repeated empty mappings from their positional next lines", () => {
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+
+test("rejects cyclic objects passed directly to replayRoute deterministically", () => {
+  const fixture = loadFixture("fixtures/read-only-route.json");
+  fixture.request.loop = fixture.request;
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    assert.throws(
+      () => replayRoute(fixture),
+      (error) => error instanceof TypeError && /cyclic/i.test(error.message)
+    );
+  }
+});
