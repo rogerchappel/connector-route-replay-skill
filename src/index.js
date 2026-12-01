@@ -27,6 +27,8 @@ export function loadPolicy(filePath) {
 }
 
 export function replayRoute(fixture, policy = DEFAULT_POLICY) {
+  assertAcyclic(fixture);
+  assertAcyclic(policy);
   validateFixture(fixture, "replay input");
   validatePolicy(policy);
   const normalizedPolicy = mergePolicy(policy);
@@ -164,6 +166,16 @@ function classifyApproval(selected, request, policy, ambiguous) {
 
 function hasDryRunRequiredSideEffect(candidate, policy) {
   return (candidate?.sideEffects ?? []).some((effect) => policy.dryRunRequiredSideEffects.includes(effect));
+}
+
+function assertAcyclic(value, ancestors = new Set(), visited = new Set()) {
+  if (value === null || typeof value !== "object" || visited.has(value)) return;
+  if (ancestors.has(value)) throw new TypeError("Replay input must not contain cyclic objects");
+
+  ancestors.add(value);
+  for (const child of Object.values(value)) assertAcyclic(child, ancestors, visited);
+  ancestors.delete(value);
+  visited.add(value);
 }
 
 function validateFixture(fixture, filePath) {
