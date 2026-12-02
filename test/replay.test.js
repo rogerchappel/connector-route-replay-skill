@@ -50,7 +50,8 @@ test("package validation scripts remain wired into the release check", () => {
   assert.equal(scripts.test, "node --test");
   assert.equal(scripts.smoke, "node bin/connector-route-replay.js replay fixtures/read-only-route.json --format markdown && node bin/connector-route-replay.js verify fixtures --policy examples/policy-overlay.json");
   assert.equal(scripts["package:smoke"], "node scripts/package-smoke.js");
-  assert.equal(scripts["release:check"], "npm run check && npm test && npm run smoke && npm run package:smoke");
+  assert.equal(scripts["release:check"], "npm run validate");
+  assert.equal(scripts.validate, "bash scripts/validate.sh");
 });
 
 test("selects read-only CRM route without approval", () => {
