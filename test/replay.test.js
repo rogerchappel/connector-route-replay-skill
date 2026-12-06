@@ -604,3 +604,24 @@ test("rejects cyclic objects passed directly to replayRoute deterministically", 
     );
   }
 });
+
+test("all policy-blocked candidates produce a blocked, dry-run-only report", () => {
+  const fixture = {
+    id: "all-blocked",
+    request: { summary: "Update customer", intent: "write" },
+    candidates: [
+      { name: "crm.write", capabilities: ["write"], sideEffects: ["external-write"] },
+      { name: "mail.send", capabilities: ["write"], sideEffects: ["notification-send"] }
+    ]
+  };
+  const replay = replayRoute(fixture, {
+    blockedTools: ["crm.write", "mail.send"],
+    approvalRequiredIntents: ["write"],
+    dryRunRequiredSideEffects: ["external-write", "notification-send"]
+  });
+
+  assert.equal(replay.selected.blocked, true);
+  assert.equal(replay.approval, "blocked");
+  assert.equal(replay.dryRunOnly, true);
+  assert.match(renderReport(replay), /Dry-run only: yes/);
+});
